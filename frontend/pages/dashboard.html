@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Monitoramento Escolar</title>
+  
+  <!-- Embedded High-Res SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23254edb' /%3E%3Crect x='15.5' y='38' width='3.5' height='10' rx='1.75' fill='white' /%3E%3Crect x='81' y='38' width='3.5' height='10' rx='1.75' fill='white' /%3E%3Cpath d='M 25,60 L 75,60 Q 78,60 78,57 L 78,48 Q 78,38 72,31 L 28,31 Q 22,31 22,38 L 22,57 Q 22,60 25,60 Z' fill='white' /%3E%3Ccircle cx='34' cy='64' r='11.5' fill='white' /%3E%3Ccircle cx='66' cy='64' r='11.5' fill='white' /%3E%3Ccircle cx='34' cy='64' r='4.5' fill='%23254edb' /%3E%3Ccircle cx='66' cy='64' r='4.5' fill='%23254edb' /%3E%3Crect x='25' y='36' width='12' height='14' rx='2' fill='%23254edb' /%3E%3Crect x='40' y='36' width='17' height='14' rx='2' fill='%23254edb' /%3E%3Cpath d='M 62,36 L 71,36 Q 74.5,36 75.5,39 L 77.5,45 Q 78.5,48 76.5,50 L 62,50 Q 60,50 60,48 L 60,38 Q 60,36 62,36 Z' fill='%23254edb' /%3E%3C/svg%3E">
+  
+  <!-- Leaflet CSS CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <div class="badge-circle mini">
+        <!-- SVG Side-facing Bus Icon -->
+        <svg class="bus-icon" viewBox="10 25 80 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="15.5" y="38" width="3.5" height="10" rx="1.75" fill="white" />
+          <rect x="81" y="38" width="3.5" height="10" rx="1.75" fill="white" />
+          <path d="M 25,60 L 75,60 Q 78,60 78,57 L 78,48 Q 78,38 72,31 L 28,31 Q 22,31 22,38 L 22,57 Q 22,60 25,60 Z" fill="white" />
+          <circle cx="34" cy="64" r="11.5" fill="white" />
+          <circle cx="66" cy="64" r="11.5" fill="white" />
+          <circle cx="34" cy="64" r="4.5" fill="#254edb" />
+          <circle cx="66" cy="64" r="4.5" fill="#254edb" />
+          <rect x="25" y="36" width="12" height="14" rx="2" fill="#254edb" />
+          <rect x="40" y="36" width="17" height="14" rx="2" fill="#254edb" />
+          <path d="M 62,36 L 71,36 Q 74.5,36 75.5,39 L 77.5,45 Q 78.5,48 76.5,50 L 62,50 Q 60,50 60,48 L 60,38 Q 60,36 62,36 Z" fill="#254edb" />
+        </svg>
+      </div>
+      <span class="header-brand-name">Sistema de Monitoramento Escolar</span>
+    </div>
+    
+    <div class="header-right">
+      <div class="user-profile">
+        <div class="user-avatar">AS</div>
+        <div class="user-info">
+          <span class="user-name">Ana Silva</span>
+          <span class="user-role">Responsável (Mãe do Lucas)</span>
+        </div>
+      </div>
+      <button class="btn-logout" id="btn-logout" aria-label="Sair da conta">
+        <svg class="logout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Sair</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dashboard Content Container -->
+  <main class="dashboard-container">
+    
+    <!-- Sidebar: Active Transports -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Transportes Ativos</h2>
+        <span class="badge-count" id="routes-count">3 Rotas</span>
+      </div>
+      
+      <div class="routes-list" id="routes-list">
+        
+        <!-- Route Card 1 -->
+        <div class="route-card active-card" id="route-card-1" data-route-id="1">
+          <div class="route-info-row">
+            <div class="route-title-group">
+              <span class="route-id">Rota 01</span>
+              <span class="route-status pulse-green">Em Movimento</span>
+            </div>
+            <span class="eta-label">Est. 12m</span>
+          </div>
+          <h3 class="route-destination">Centro / Colégio Objetivo</h3>
+          <div class="route-meta">
+            <div class="meta-item">
+              <span class="meta-label">Motorista:</span>
+              <span class="meta-value">Tio João</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Placa:</span>
+              <span class="meta-value">ABC-1234</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Route Card 2 -->
+        <div class="route-card" id="route-card-2" data-route-id="2">
+          <div class="route-info-row">
+            <div class="route-title-group">
+              <span class="route-id">Rota 02</span>
+              <span class="route-status pulse-green">Em Movimento</span>
+            </div>
+            <span class="eta-label">Est. 5m</span>
+          </div>
+          <h3 class="route-destination">Jardim América / Adventista</h3>
+          <div class="route-meta">
+            <div class="meta-item">
+              <span class="meta-label">Motorista:</span>
+              <span class="meta-value">Tia Maria</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Placa:</span>
+              <span class="meta-value">XYZ-9876</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Route Card 3 -->
+        <div class="route-card" id="route-card-3" data-route-id="3">
+          <div class="route-info-row">
+            <div class="route-title-group">
+              <span class="route-id">Rota 05</span>
+              <span class="route-status pulse-yellow">Embarque</span>
+            </div>
+            <span class="eta-label">Est. 25m</span>
+          </div>
+          <h3 class="route-destination">Zona Sul / Colégio Anglo</h3>
+          <div class="route-meta">
+            <div class="meta-item">
+              <span class="meta-label">Motorista:</span>
+              <span class="meta-value">Tio Pedro</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Placa:</span>
+              <span class="meta-value">KHS-5521</span>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </aside>
+    
+    <!-- Map Container -->
+    <section class="map-section">
+      <div id="map"></div>
+      
+      <!-- Tiny simulated dashboard overlay showing selected route details -->
+      <div class="map-overlay-card" id="overlay-card">
+        <h4 id="overlay-title">Selecione uma Rota</h4>
+        <p id="overlay-detail">Clique em uma rota na lista ao lado para focar o monitoramento.</p>
+      </div>
+    </section>
+    
+  </main>
+
+  <!-- Leaflet JS CDN -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  
+  <!-- Custom JS -->
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

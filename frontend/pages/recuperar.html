@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Monitoramento Escolar - Recuperar Senha</title>
+  <!-- Embedded High-Res SVG Favicon -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23254edb' /%3E%3Crect x='15.5' y='38' width='3.5' height='10' rx='1.75' fill='white' /%3E%3Crect x='81' y='38' width='3.5' height='10' rx='1.75' fill='white' /%3E%3Cpath d='M 25,60 L 75,60 Q 78,60 78,57 L 78,48 Q 78,38 72,31 L 28,31 Q 22,31 22,38 L 22,57 Q 22,60 25,60 Z' fill='white' /%3E%3Ccircle cx='34' cy='64' r='11.5' fill='white' /%3E%3Ccircle cx='66' cy='64' r='11.5' fill='white' /%3E%3Ccircle cx='34' cy='64' r='4.5' fill='%23254edb' /%3E%3Ccircle cx='66' cy='64' r='4.5' fill='%23254edb' /%3E%3Crect x='25' y='36' width='12' height='14' rx='2' fill='%23254edb' /%3E%3Crect x='40' y='36' width='17' height='14' rx='2' fill='%23254edb' /%3E%3Cpath d='M 62,36 L 71,36 Q 74.5,36 75.5,39 L 77.5,45 Q 78.5,48 76.5,50 L 62,50 Q 60,50 60,48 L 60,38 Q 60,36 62,36 Z' fill='%23254edb' /%3E%3C/svg%3E">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="../css/recuperar.css">
+</head>
+
+<body>
+
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="card-header">
+        <div class="badge-circle">
+          <!-- SVG Side-facing Bus Icon -->
+          <svg class="bus-icon" viewBox="10 25 80 52" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15.5" y="38" width="3.5" height="10" rx="1.75" fill="white" />
+            <rect x="81" y="38" width="3.5" height="10" rx="1.75" fill="white" />
+            <path d="M 25,60 L 75,60 Q 78,60 78,57 L 78,48 Q 78,38 72,31 L 28,31 Q 22,31 22,38 L 22,57 Q 22,60 25,60 Z"
+              fill="white" />
+            <circle cx="34" cy="64" r="11.5" fill="white" />
+            <circle cx="66" cy="64" r="11.5" fill="white" />
+            <circle cx="34" cy="64" r="4.5" fill="#254edb" />
+            <circle cx="66" cy="64" r="4.5" fill="#254edb" />
+            <rect x="25" y="36" width="12" height="14" rx="2" fill="#254edb" />
+            <rect x="40" y="36" width="17" height="14" rx="2" fill="#254edb" />
+            <path
+              d="M 62,36 L 71,36 Q 74.5,36 75.5,39 L 77.5,45 Q 78.5,48 76.5,50 L 62,50 Q 60,50 60,48 L 60,38 Q 60,36 62,36 Z"
+              fill="#254edb" />
+          </svg>
+        </div>
+        <h1 class="title">Recuperar Senha</h1>
+        <p class="subtitle">Insira seu email para recuperar o acesso</p>
+      </div>
+
+      <!-- Alert Message -->
+      <div class="alert alert-success animate-fade-in" id="alert-message" style="display: none;">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="alert-text">E-mail de recuperação enviado!</span>
+      </div>
+
+      <form id="recuperar-form" class="login-form" novalidate>
+        <!-- Email Input -->
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-wrapper" id="email-wrapper">
+            <input type="email" id="email" placeholder="seu@email.com" autocomplete="email" required />
+          </div>
+          <div class="validation-error" id="email-error" style="display: none;"></div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn-submit" id="btn-submit">
+          <span>Enviar Instruções</span>
+        </button>
+      </form>
+
+      <!-- Footer -->
+      <div class="card-footer">
+        <p class="footer-text">
+          Lembrou a senha? <a href="login.html" class="link-register">Entrar</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../js/recuperar.js"></script>
+</body>
+
+</html>
