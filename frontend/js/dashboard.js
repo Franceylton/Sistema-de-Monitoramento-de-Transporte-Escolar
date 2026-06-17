@@ -1,21 +1,39 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Initialize Map centered on Vila Mariana, São Paulo
+  // 1. Session check
+  const token = localStorage.getItem('token');
+  const userNome = localStorage.getItem('nome') || 'Ana Silva';
+  const userRole = localStorage.getItem('role') || 'Responsável';
+  
+  if (!token) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  // Update Header Profile
+  const userNameEl = document.querySelector('.user-name');
+  const userRoleEl = document.querySelector('.user-role');
+  const userAvatarEl = document.querySelector('.user-avatar');
+  if (userNameEl) userNameEl.textContent = userNome;
+  if (userRoleEl) userRoleEl.textContent = userRole === 'ADMIN' ? 'Administrador' : (userRole === 'DRIVER' ? 'Motorista' : 'Responsável');
+  if (userAvatarEl && userNome) {
+    const initials = userNome.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    userAvatarEl.textContent = initials;
+  }
+
+  // 2. Initialize Map centered on Vila Mariana, São Paulo
   const schoolCoords = [-23.587, -46.643];
   const map = L.map('map', {
-    zoomControl: false // We will place zoom control in top right or keep standard but clean
+    zoomControl: false
   }).setView(schoolCoords, 14);
 
-  // Add zoom control to a cleaner position
   L.control.zoom({ position: 'topright' }).addTo(map);
 
-  // Load OpenStreetMap tiles
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '© OpenStreetMap contributors'
   }).addTo(map);
 
-  // 2. Define Custom DivIcons using inline SVG
-  // School Icon (Blue badge with graduation hat)
+  // SVG Icons
   const schoolIcon = L.divIcon({
     className: 'custom-school-icon',
     html: `
@@ -29,7 +47,6 @@ document.addEventListener('DOMContentLoaded', () => {
     iconAnchor: [17, 17]
   });
 
-  // School Bus Icon (Yellow badge with side-facing bus SVG matching favicon/mockup)
   const busIcon = L.divIcon({
     className: 'custom-bus-icon',
     html: `
@@ -52,148 +69,143 @@ document.addEventListener('DOMContentLoaded', () => {
     iconAnchor: [19, 19]
   });
 
-  // 3. Draw School Marker
   L.marker(schoolCoords, { icon: schoolIcon })
     .addTo(map)
     .bindPopup('<b>Colégio Objetivo</b><br>Ponto central de saída dos transportes.');
 
-  // 4. Predefine Routes & Simulated Path Coordinates
-  const routesData = {
-    1: {
-      id: "Rota 01",
-      destination: "Centro / Colégio Objetivo",
-      driver: "Tio João",
-      plate: "ABC-1234",
-      status: "Em Movimento",
-      eta: "12 min",
-      color: "#254edb",
-      coords: [
-        schoolCoords,
-        [-23.589, -46.641],
-        [-23.592, -46.639],
-        [-23.595, -46.637],
-        [-23.598, -46.635],
-        [-23.600, -46.638],
-        [-23.598, -46.641],
-        [-23.595, -46.644],
-        [-23.591, -46.645],
-        schoolCoords
-      ],
-      currentIndex: 0,
-      direction: 1, // 1 = forward, -1 = backward
-      marker: null,
-      polyline: null
-    },
-    2: {
-      id: "Rota 02",
-      destination: "Jardim América / Adventista",
-      driver: "Tia Maria",
-      plate: "XYZ-9876",
-      status: "Em Movimento",
-      eta: "5 min",
-      color: "#16a34a",
-      coords: [
-        schoolCoords,
-        [-23.585, -46.646],
-        [-23.583, -46.649],
-        [-23.580, -46.652],
-        [-23.577, -46.650],
-        [-23.581, -46.647],
-        [-23.584, -46.644],
-        schoolCoords
-      ],
-      currentIndex: 2,
-      direction: 1,
-      marker: null,
-      polyline: null
-    },
-    3: {
-      id: "Rota 05",
-      destination: "Zona Sul / Colégio Anglo",
-      driver: "Tio Pedro",
-      plate: "KHS-5521",
-      status: "Embarque",
-      eta: "25 min",
-      color: "#d97706",
-      coords: [
-        schoolCoords,
-        [-23.590, -46.647],
-        [-23.594, -46.650],
-        [-23.598, -46.653],
-        [-23.601, -46.650],
-        [-23.596, -46.646],
-        [-23.591, -46.644],
-        schoolCoords
-      ],
-      currentIndex: 0,
-      direction: 0, // 0 = stopped (embarque)
-      marker: null,
-      polyline: null
-    }
-  };
+  // Coordinates are now parsed dynamically from the 'coordenadas' property of each route.
 
-  let focusedRouteId = 1; // Default focused route
 
-  // Draw routes and place initial markers
-  Object.keys(routesData).forEach((key) => {
-    const route = routesData[key];
-    const initialPos = route.coords[route.currentIndex];
+  let routesData = {};
+  let focusedRouteId = "1";
 
-    // Create polyline for route path (semi-transparent initially)
-    route.polyline = L.polyline(route.coords, {
-      color: key == focusedRouteId ? '#254edb' : '#94a3b8',
-      weight: key == focusedRouteId ? 4 : 2.5,
-      opacity: key == focusedRouteId ? 0.85 : 0.45
-    }).addTo(map);
-
-    // Create bus marker
-    route.marker = L.marker(initialPos, { icon: busIcon }).addTo(map);
-    route.marker.bindPopup(`
-      <div class="popup-bus-info">
-        <h3>${route.id} - ${route.driver}</h3>
-        <p><b>Destino:</b> ${route.destination}</p>
-        <p><b>Placa:</b> ${route.plate}</p>
-        <p><b>Status:</b> ${route.status}</p>
-      </div>
-    `);
-  });
-
-  // Focus camera to default route
-  focusRoute(focusedRouteId);
-
-  // 5. Connect Sidebar Cards
-  const routeCards = document.querySelectorAll('.route-card');
+  const routesListEl = document.getElementById('routes-list');
+  const routesCountEl = document.getElementById('routes-count');
   const overlayCard = document.getElementById('overlay-card');
   const overlayTitle = document.getElementById('overlay-title');
   const overlayDetail = document.getElementById('overlay-detail');
 
-  routeCards.forEach((card) => {
-    card.addEventListener('click', () => {
-      const routeId = card.getAttribute('data-route-id');
-      
-      // Toggle active classes on sidebar cards
-      routeCards.forEach(c => c.classList.remove('active-card'));
-      card.classList.add('active-card');
-
-      focusRoute(routeId);
+  // Load active routes from API
+  fetch(`${window.API_CONFIG.core}/routes`)
+    .then(res => res.json())
+    .then(routes => {
+      if (routes.length === 0) throw new Error("No routes in DB");
+      renderRoutes(routes);
+    })
+    .catch(error => {
+      console.warn("Failed to fetch routes from API. Using local mock list.", error);
+      // Mock routes if server is down
+      const mockRoutes = [
+        { id: "1", nome: "Rota 01", destino: "Centro / Colégio Objetivo", motorista: "Tio João", placa: "ABC-1234", status: "Parado", tempoEstimado: "12 min" },
+        { id: "2", nome: "Rota 02", destino: "Jardim América / Adventista", motorista: "Tia Maria", placa: "XYZ-9876", status: "Parado", tempoEstimado: "5 min" },
+        { id: "3", nome: "Rota 05", destino: "Zona Sul / Colégio Anglo", motorista: "Tio Pedro", placa: "KHS-5521", status: "Parado", tempoEstimado: "25 min" }
+      ];
+      renderRoutes(mockRoutes);
     });
-  });
 
-  // Function to fly map camera to the target bus and update overlays
+  function renderRoutes(routes) {
+    routesListEl.innerHTML = '';
+    routesCountEl.textContent = `${routes.length} Rotas`;
+
+    routes.forEach((route, index) => {
+      const isFocused = route.id == focusedRouteId;
+      const card = document.createElement('div');
+      card.className = `route-card ${isFocused ? 'active-card' : ''}`;
+      card.id = `route-card-${route.id}`;
+      card.setAttribute('data-route-id', route.id);
+      
+      const statusClass = route.status === 'Embarque' ? 'pulse-yellow' : (route.status === 'Parado' ? 'pulse-yellow' : 'pulse-green');
+
+      card.innerHTML = `
+        <div class="route-info-row">
+          <div class="route-title-group">
+            <span class="route-id">${route.nome}</span>
+            <span class="route-status ${statusClass}" id="status-badge-${route.id}">${route.status}</span>
+          </div>
+          <span class="eta-label">Est. ${route.tempoEstimado}</span>
+        </div>
+        <h3 class="route-destination">${route.destino}</h3>
+        <div class="route-meta">
+          <div class="meta-item">
+            <span class="meta-label">Motorista:</span>
+            <span class="meta-value">${route.motorista}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Placa:</span>
+            <span class="meta-value">${route.placa}</span>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.route-card').forEach(c => c.classList.remove('active-card'));
+        card.classList.add('active-card');
+        focusRoute(route.id);
+      });
+
+      routesListEl.appendChild(card);
+
+      // Draw map routes
+      let pathCoords = [schoolCoords];
+      try {
+        if (route.coordenadas) {
+          pathCoords = JSON.parse(route.coordenadas);
+        }
+      } catch (err) {
+        console.error("Erro ao analisar coordenadas da rota " + route.id, err);
+      }
+
+      const polyline = L.polyline(pathCoords, {
+        color: isFocused ? '#254edb' : '#94a3b8',
+        weight: isFocused ? 4 : 2.5,
+        opacity: isFocused ? 0.85 : 0.45
+      }).addTo(map);
+
+      // Initial bus marker pos (default to first point of path)
+      const initialPos = pathCoords[0] || schoolCoords;
+      const marker = L.marker(initialPos, { icon: busIcon }).addTo(map);
+      marker.bindPopup(`
+        <div class="popup-bus-info">
+          <h3>${route.nome} - ${route.motorista}</h3>
+          <p><b>Destino:</b> ${route.destino}</p>
+          <p><b>Placa:</b> ${route.placa}</p>
+          <p><b>Status:</b> <span id="popup-status-${route.id}">${route.status}</span></p>
+        </div>
+      `);
+
+      routesData[route.id] = {
+        id: route.id,
+        nome: route.nome,
+        destino: route.destino,
+        motorista: route.motorista,
+        placa: route.placa,
+        status: route.status,
+        eta: route.tempoEstimado,
+        coords: pathCoords,
+        currentIndex: 0,
+        direction: route.status === 'Embarque' || route.status === 'Parado' ? 0 : 1,
+        marker: marker,
+        polyline: polyline
+      };
+    });
+
+    focusRoute(focusedRouteId);
+    connectWebSocket();
+    startLocalSimulation();
+  }
+
   function focusRoute(routeId) {
     focusedRouteId = routeId;
     const route = routesData[routeId];
-    const busPos = route.marker.getLatLng();
+    if (!route) return;
 
-    // Fly camera to location
+    const busPos = route.marker.getLatLng();
     map.flyTo(busPos, 15, { animate: true, duration: 1.2 });
 
-    // Open marker popup
     setTimeout(() => {
       route.marker.openPopup();
     }, 1200);
 
-    // Highlight active route polyline on map, dim others
     Object.keys(routesData).forEach((key) => {
       const r = routesData[key];
       if (key == routeId) {
@@ -203,59 +215,106 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Update overlay card details
-    overlayTitle.textContent = `${route.id} - ${route.destination}`;
+    overlayTitle.textContent = `${route.nome} - ${route.destino}`;
     overlayDetail.innerHTML = `
-      <b>Motorista:</b> ${route.driver}<br>
-      <b>Placa:</b> ${route.plate}<br>
+      <b>Motorista:</b> ${route.motorista}<br>
+      <b>Placa:</b> ${route.placa}<br>
       <b>Status:</b> ${route.status}<br>
       <b>Tempo Estimado:</b> ${route.eta}
     `;
   }
 
-  // 6. Simulate Real-time Bus Movement
-  setInterval(() => {
-    Object.keys(routesData).forEach((key) => {
-      const route = routesData[key];
+  // 3. WebSocket Real-Time connection
+  let stompClient = null;
+
+  function connectWebSocket() {
+    console.log("Connecting to WebSocket on URL:", window.API_CONFIG.websocket);
+    const socket = new SockJS(window.API_CONFIG.websocket);
+    stompClient = Stomp.over(socket);
+    stompClient.debug = null; // Quiet logs
+
+    stompClient.connect({}, (frame) => {
+      console.log('Connected to WebSocket server!');
       
-      // Skip if route is stopped (direction = 0)
-      if (route.direction === 0) return;
-
-      // Update current index based on direction
-      route.currentIndex += route.direction;
-
-      // Handle path boundary limits (looping paths)
-      if (route.currentIndex >= route.coords.length) {
-        route.currentIndex = route.coords.length - 2;
-        route.direction = -1; // Reverse direction
-      } else if (route.currentIndex < 0) {
-        route.currentIndex = 1;
-        route.direction = 1; // Reverse direction
-      }
-
-      // Update marker coordinates smoothly
-      const nextPos = route.coords[route.currentIndex];
-      route.marker.setLatLng(nextPos);
-
-      // If this is the currently focused route, center camera and update popup info
-      if (focusedRouteId == key) {
-        map.panTo(nextPos);
-        route.marker.getPopup().setContent(`
-          <div class="popup-bus-info">
-            <h3>${route.id} - ${route.driver}</h3>
-            <p><b>Destino:</b> ${route.destination}</p>
-            <p><b>Placa:</b> ${route.plate}</p>
-            <p><b>Status:</b> ${route.status} (Em Movimento)</p>
-          </div>
-        `);
-      }
+      stompClient.subscribe('/topic/bus-location', (message) => {
+        const update = JSON.parse(message.body);
+        console.log('WebSocket Coordinate Update received:', update);
+        handleRealTimeUpdate(update);
+      });
+    }, (error) => {
+      console.warn('WebSocket connection failed. Local simulator fallback is active.', error);
     });
-  }, 4000); // Trigger every 4 seconds
+  }
 
-  // 7. Logout Button
+  function handleRealTimeUpdate(update) {
+    const route = routesData[update.routeId];
+    if (!route) return;
+
+    // Stop local simulation for this route
+    route.isRealTime = true;
+    route.direction = 0;
+
+    const newPos = [update.latitude, update.longitude];
+    route.marker.setLatLng(newPos);
+
+    if (update.status) {
+      route.status = update.status;
+      const statusBadge = document.getElementById(`status-badge-${update.routeId}`);
+      if (statusBadge) {
+        statusBadge.textContent = update.status;
+        statusBadge.className = `route-status ${update.status === 'Embarque' ? 'pulse-yellow' : (update.status === 'Parado' ? 'pulse-yellow' : 'pulse-green')}`;
+      }
+    }
+
+    if (focusedRouteId == update.routeId) {
+      map.panTo(newPos);
+      
+      const popupStatus = document.getElementById(`popup-status-${update.routeId}`);
+      if (popupStatus) popupStatus.textContent = route.status;
+
+      overlayDetail.innerHTML = `
+        <b>Motorista:</b> ${route.motorista}<br>
+        <b>Placa:</b> ${route.placa}<br>
+        <b>Status:</b> ${route.status} (GPS ao vivo)<br>
+        <b>Tempo Estimado:</b> ${route.eta}
+      `;
+    }
+  }
+
+  // 4. Local Simulation Fallback (for routes with no live updates)
+  function startLocalSimulation() {
+    setInterval(() => {
+      Object.keys(routesData).forEach((key) => {
+        const route = routesData[key];
+        
+        // Skip routes receiving real-time coordinates or stopped
+        if (route.isRealTime || route.direction === 0) return;
+
+        route.currentIndex += route.direction;
+
+        if (route.currentIndex >= route.coords.length) {
+          route.currentIndex = route.coords.length - 2;
+          route.direction = -1;
+        } else if (route.currentIndex < 0) {
+          route.currentIndex = 1;
+          route.direction = 1;
+        }
+
+        const nextPos = route.coords[route.currentIndex];
+        route.marker.setLatLng(nextPos);
+
+        if (focusedRouteId == key) {
+          map.panTo(nextPos);
+        }
+      });
+    }, 4000);
+  }
+
+  // 5. Logout Button
   const btnLogout = document.getElementById('btn-logout');
   btnLogout.addEventListener('click', (e) => {
     e.preventDefault();
+    localStorage.clear();
     window.location.href = 'login.html';
   });
 });

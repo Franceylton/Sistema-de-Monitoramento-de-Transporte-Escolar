@@ -7,7 +7,7 @@ public class Usuario {
     private Long id;
     private String nome;
     private String email;
-    private String senha;
+    private String senhaHash;
 
     public Usuario() {
     }
@@ -16,7 +16,7 @@ public class Usuario {
         this.id = id;
         this.nome = nome;
         this.email = email;
-        this.senha = senha;
+        definirSenha(senha);
     }
 
     public Usuario(String nome, String email, String senha) {
@@ -45,5 +45,29 @@ public class Usuario {
     private void setSenha(String novaSenha)(
         this.senha = novaSenha; 
     )
+
+    public void definirSenha(String senha) {
+        validarSenha(senha);
+
+        this.senhaHash = BCrypt.hashpw(
+            senha,
+            BCrypt.gensalt(12)
+        );
+    }
+
+    public boolean verificarSenha(String senhaInformada) {
+        return BCrypt.checkpw(
+            senhaInformada,
+            senhaHash
+        );
+    }
+
+    private void validarSenha(String senha) {
+        if (senha == null || senha.length() < 8) {
+            throw new IllegalArgumentException(
+                "A senha deve ter pelo menos 8 caracteres."
+            );
+        }
+    }
 
 }

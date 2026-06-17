@@ -1,0 +1,6 @@
+com\monitoramento\log\config\RabbitMQConfig.class
+com\monitoramento\log\listener\LogListener.class
+com\monitoramento\log\model\SystemLog.class
+com\monitoramento\log\controller\LogController.class
+com\monitoramento\log\LogApplication.class
+com\monitoramento\log\repository\SystemLogRepository.class

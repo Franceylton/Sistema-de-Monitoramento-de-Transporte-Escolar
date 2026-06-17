@@ -1,0 +1,6 @@
+com\monitoramento\auth\config\JwtUtil.class
+com\monitoramento\auth\repository\UsuarioRepository.class
+com\monitoramento\auth\controller\AuthController.class
+com\monitoramento\auth\config\SecurityConfig.class
+com\monitoramento\auth\model\Usuario.class
+com\monitoramento\auth\AuthApplication.class

@@ -90,6 +90,18 @@
           <div class="validation-error" id="confirmar-senha-error" style="display: none;"></div>
         </div>
 
+        <!-- Role Select Input -->
+        <div class="form-group">
+          <label for="role">Tipo de Usuário</label>
+          <div class="input-wrapper" id="role-wrapper" style="border: 1.5px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: white; transition: border-color 0.2s;">
+            <select id="role" required style="width: 100%; padding: 12px; border: none; font-family: inherit; font-size: 14px; background: transparent; color: #1e293b; outline: none; cursor: pointer;">
+              <option value="PASSENGER">Responsável / Passageiro</option>
+              <option value="DRIVER">Motorista</option>
+              <option value="ADMIN">Administrador</option>
+            </select>
+          </div>
+        </div>
+
         <!-- Submit Button -->
         <button type="submit" class="btn-submit" id="btn-submit">
           <span>Criar Conta</span>
@@ -106,6 +118,7 @@
   </div>
 
   <!-- JavaScript -->
+  <script src="../js/api.js"></script>
   <script src="../js/cadastro.js"></script>
 </body>
 

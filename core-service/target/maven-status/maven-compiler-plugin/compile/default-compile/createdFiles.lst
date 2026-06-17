@@ -1,0 +1,8 @@
+com\monitoramento\core\CoreApplication.class
+com\monitoramento\core\config\WebSocketConfig.class
+com\monitoramento\core\model\Rota.class
+com\monitoramento\core\model\LocationUpdate.class
+com\monitoramento\core\listener\LocationListener.class
+com\monitoramento\core\repository\RotaRepository.class
+com\monitoramento\core\controller\LocationController.class
+com\monitoramento\core\config\RabbitMQConfig.class

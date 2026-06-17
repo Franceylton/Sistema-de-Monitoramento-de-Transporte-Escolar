@@ -63,18 +63,47 @@ document.addEventListener('DOMContentLoaded', () => {
     btnSubmit.innerHTML = '<div class="spinner"></div>';
     alertMessage.style.display = 'none';
 
-    setTimeout(() => {
-      // Restore button
+    const recoverData = {
+      email: emailInput.value.trim()
+    };
+
+    fetch(`${window.API_CONFIG.auth}/recover`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(recoverData)
+    })
+    .then(async (response) => {
+      const data = await response.json();
       btnSubmit.disabled = false;
       btnSubmit.innerHTML = originalBtnHTML;
 
+      if (!response.ok) {
+        throw new Error(data.message || 'Erro ao processar recuperação.');
+      }
+
       // Show success alert
-      const email = emailInput.value.trim();
-      alertText.textContent = `E-mail de recuperação enviado com sucesso para ${email}!`;
+      alertText.textContent = data.message || `E-mail de recuperação enviado com sucesso!`;
       alertMessage.className = 'alert alert-success animate-fade-in';
+      alertMessage.style.backgroundColor = '#ecfdf5';
+      alertMessage.style.color = '#065f46';
+      alertMessage.style.borderColor = '#10b981';
       alertMessage.style.display = 'flex';
 
       recuperarForm.reset();
-    }, 1500);
+    })
+    .catch((error) => {
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = originalBtnHTML;
+
+      // Show error alert
+      alertText.textContent = error.message || 'Erro de conexão com o servidor.';
+      alertMessage.className = 'alert alert-error animate-fade-in';
+      alertMessage.style.backgroundColor = '#fecaca';
+      alertMessage.style.color = '#991b1b';
+      alertMessage.style.borderColor = '#f87171';
+      alertMessage.style.display = 'flex';
+    });
   });
 });

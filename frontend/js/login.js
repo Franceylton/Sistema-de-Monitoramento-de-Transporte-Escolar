@@ -83,30 +83,84 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // Trigger simulated submitting state
+    // Trigger submitting state
     btnSubmit.disabled = true;
     const originalBtnHTML = btnSubmit.innerHTML;
     btnSubmit.innerHTML = '<div class="spinner"></div>';
     alertMessage.style.display = 'none';
 
-    setTimeout(() => {
-      // Restore submit button
+    const loginData = {
+      email: emailInput.value.trim(),
+      senha: senhaInput.value
+    };
+
+    fetch(`${window.API_CONFIG.auth}/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(loginData)
+    })
+    .then(async (response) => {
+      const data = await response.json();
       btnSubmit.disabled = false;
       btnSubmit.innerHTML = originalBtnHTML;
 
+      if (!response.ok) {
+        throw new Error(data.message || 'Erro ao realizar login.');
+      }
+
+      // Store session
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('nome', data.nome);
+      localStorage.setItem('email', data.email);
+      localStorage.setItem('role', data.role);
+
+      // Async audit log
+      fetch(`${window.API_CONFIG.log}/logs`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Usuário ${data.email} realizou login com sucesso (Tipo: ${data.role})`,
+          serviceName: 'auth-service',
+          severity: 'INFO'
+        })
+      }).catch(err => console.error("Faha ao enviar log de login:", err));
+
       // Show success alert
-      const email = emailInput.value.trim();
-      alertText.textContent = `Login realizado com sucesso como ${email}! Redirecionando...`;
+      alertText.textContent = `Login realizado com sucesso! Redirecionando...`;
       alertMessage.className = 'alert alert-success animate-fade-in';
+      alertMessage.style.backgroundColor = '#ecfdf5';
+      alertMessage.style.color = '#065f46';
+      alertMessage.style.borderColor = '#10b981';
       alertMessage.style.display = 'flex';
       
-      // Clear values
       loginForm.reset();
 
-      // Redirect to dashboard
+      // Redirect by role
       setTimeout(() => {
-        window.location.href = 'dashboard.html';
+        if (data.role === 'DRIVER') {
+          window.location.href = 'motorista.html';
+        } else if (data.role === 'ADMIN') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'dashboard.html';
+        }
       }, 1500);
-    }, 1500);
+    })
+    .catch((error) => {
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = originalBtnHTML;
+
+      // Show error alert
+      alertText.textContent = error.message || 'Erro de conexão com o servidor.';
+      alertMessage.className = 'alert alert-error animate-fade-in';
+      alertMessage.style.backgroundColor = '#fecaca';
+      alertMessage.style.color = '#991b1b';
+      alertMessage.style.borderColor = '#f87171';
+      alertMessage.style.display = 'flex';
+    });
   });
 });
